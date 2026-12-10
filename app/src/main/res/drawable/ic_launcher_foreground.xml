@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono: tres renglones de una lista, el primero ya marcado. Todo dentro de la zona segura de 66 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Renglón 1: casilla marcada y texto tachado -->
+    <path
+        android:fillColor="#7DD3A8"
+        android:pathData="M32.5,42a5.5,5.5 0,1 0,11 0a5.5,5.5 0,1 0,-11 0z" />
+    <path
+        android:pathData="M35.4,42.1l1.9,1.9l3.4,-3.6"
+        android:strokeWidth="1.8"
+        android:strokeColor="#151518"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M50,42L72,42"
+        android:strokeWidth="3"
+        android:strokeColor="#5C5C62"
+        android:strokeLineCap="round" />
+
+    <!-- Renglón 2 -->
+    <path
+        android:pathData="M33,54a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z"
+        android:strokeWidth="2"
+        android:strokeColor="#E8E8EA" />
+    <path
+        android:pathData="M50,54L76,54"
+        android:strokeWidth="3"
+        android:strokeColor="#E8E8EA"
+        android:strokeLineCap="round" />
+
+    <!-- Renglón 3 -->
+    <path
+        android:pathData="M33,66a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z"
+        android:strokeWidth="2"
+        android:strokeColor="#E8E8EA" />
+    <path
+        android:pathData="M50,66L68,66"
+        android:strokeWidth="3"
+        android:strokeColor="#E8E8EA"
+        android:strokeLineCap="round" />
+</vector>
