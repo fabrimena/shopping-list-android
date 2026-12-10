@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Shopping List</string>
+
+    <!-- Acciones generales -->
+    <string name="action_back">Volver</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="dialog_delete_message">Esta acción no se puede deshacer.</string>
+
+    <!-- Inicio -->
     <string name="home_title">Notas</string>
+    <string name="home_empty">Todavía no hay notas.\nUsa los botones de abajo para crear una nota o una lista de compras.</string>
+    <string name="action_new_note">Nueva nota</string>
+
+    <!-- Notas de texto -->
+    <string name="note_title_hint">Título</string>
+    <string name="note_content_hint">Escribe algo…</string>
+    <string name="note_empty_preview">Nota vacía</string>
+    <string name="menu_delete_note">Eliminar nota</string>
+    <string name="dialog_delete_note_title">¿Eliminar esta nota?</string>
 </resources>
