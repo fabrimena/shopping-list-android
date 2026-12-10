@@ -2,4 +2,13 @@ package com.fabrimena.shoppinglist
 
 import android.app.Application
 
-class ShoppingListApp : Application()
+class ShoppingListApp : Application() {
+
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
