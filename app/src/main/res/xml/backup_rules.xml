@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Respaldo automático para Android 11 o anterior: incluye la base de datos de notas. -->
+<full-backup-content>
+    <include domain="database" path="." />
+</full-backup-content>

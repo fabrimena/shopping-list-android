@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shopping List</string>
+
+    <!-- Acciones generales -->
+    <string name="action_back">Volver</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="dialog_delete_message">Esta acción no se puede deshacer.</string>
+
+    <!-- Inicio -->
+    <string name="home_title">Notas</string>
+    <string name="home_empty">Todavía no hay notas.\nUsa los botones de abajo para crear una nota o una lista de compras.</string>
+    <string name="action_new_note">Nueva nota</string>
+    <string name="action_new_list">Nueva lista de compras</string>
+
+    <!-- Notas de texto -->
+    <string name="note_title_hint">Título</string>
+    <string name="note_content_hint">Escribe algo…</string>
+    <string name="note_empty_preview">Nota vacía</string>
+    <string name="menu_delete_note">Eliminar nota</string>
+    <string name="dialog_delete_note_title">¿Eliminar esta nota?</string>
+
+    <!-- Listas de compras -->
+    <string name="list_title_hint">Lista de compras</string>
+    <string name="list_empty">La lista está vacía.\nEscribe abajo para agregar artículos.</string>
+    <string name="list_empty_preview">Lista vacía</string>
+    <string name="list_add_hint">Agregar artículo</string>
+    <string name="list_add">Agregar</string>
+    <string name="list_checked_header">Comprados (%1$d)</string>
+    <string name="list_checked_count">Comprados: %1$d</string>
+    <string name="list_more_pending">+%1$d más</string>
+    <string name="item_delete">Quitar artículo</string>
+    <string name="item_already_pending">ya está en la lista</string>
+    <string name="suggestion_checked">desmarcar</string>
+    <string name="suggestion_other_list">otra lista</string>
+    <string name="menu_uncheck_all">Desmarcar todo</string>
+    <string name="menu_delete_checked">Borrar comprados</string>
+    <string name="menu_delete_list">Eliminar lista</string>
+    <string name="dialog_delete_list_title">¿Eliminar esta lista?</string>
+</resources>
