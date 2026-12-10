@@ -14,15 +14,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.fabrimena.shoppinglist.data.local.NoteType
 import com.fabrimena.shoppinglist.ui.home.HomeRoute
+import com.fabrimena.shoppinglist.ui.list.ShoppingListRoute
 import com.fabrimena.shoppinglist.ui.note.NoteEditorRoute
 
 private object Routes {
     const val ARG_ID = "id"
     const val HOME = "home"
     const val NOTE = "note/{$ARG_ID}"
+    const val LIST = "list/{$ARG_ID}"
 
     fun note(id: Long) = "note/$id"
+    fun list(id: Long) = "list/$id"
 }
 
 // Transiciones cortas: la navegación debe sentirse inmediata.
@@ -41,8 +45,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     ) {
         composable(Routes.HOME) { entry ->
             HomeRoute(
-                onOpenNote = { id, _ ->
-                    if (entry.isResumed()) navController.navigate(Routes.note(id))
+                onOpenNote = { id, type ->
+                    if (entry.isResumed()) navController.navigate(routeFor(id, type))
                 },
             )
         }
@@ -56,7 +60,22 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 onBack = { navController.popIfResumed(entry) },
             )
         }
+
+        composable(
+            route = Routes.LIST,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            ShoppingListRoute(
+                noteId = entry.noteId(),
+                onBack = { navController.popIfResumed(entry) },
+            )
+        }
     }
+}
+
+private fun routeFor(id: Long, type: NoteType): String = when (type) {
+    NoteType.TEXT -> Routes.note(id)
+    NoteType.CHECKLIST -> Routes.list(id)
 }
 
 private fun NavBackStackEntry.noteId(): Long = arguments?.getLong(Routes.ARG_ID) ?: 0L

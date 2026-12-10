@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,6 +46,7 @@ import com.fabrimena.shoppinglist.data.local.NoteType
 import com.fabrimena.shoppinglist.ui.appViewModel
 import com.fabrimena.shoppinglist.ui.components.ConfirmDeleteDialog
 import com.fabrimena.shoppinglist.ui.theme.Accent
+import com.fabrimena.shoppinglist.ui.theme.OnAccent
 import com.fabrimena.shoppinglist.ui.theme.Outline
 import com.fabrimena.shoppinglist.ui.theme.SurfaceCard
 import com.fabrimena.shoppinglist.ui.theme.SurfaceRaised
@@ -113,7 +115,9 @@ fun HomeScreen(
 
     noteToDelete?.let { note ->
         ConfirmDeleteDialog(
-            title = stringResource(R.string.dialog_delete_note_title),
+            title = stringResource(
+                if (note.type == NoteType.CHECKLIST) R.string.dialog_delete_list_title else R.string.dialog_delete_note_title,
+            ),
             onConfirm = {
                 onDeleteNote(note.id)
                 noteToDelete = null
@@ -135,6 +139,14 @@ private fun CreateButtons(onCreateNote: (NoteType) -> Unit) {
             contentColor = TextPrimary,
         ) {
             Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_new_note))
+        }
+        // La lista de compras es lo más usado, por eso tiene el botón principal.
+        FloatingActionButton(
+            onClick = { onCreateNote(NoteType.CHECKLIST) },
+            containerColor = Accent,
+            contentColor = OnAccent,
+        ) {
+            Icon(Icons.Filled.ShoppingCart, contentDescription = stringResource(R.string.action_new_list))
         }
     }
 }
@@ -200,12 +212,16 @@ private fun ChecklistPreview(note: NoteSummary) {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = note.title,
+            text = note.title.ifEmpty { stringResource(R.string.list_title_hint) },
             style = MaterialTheme.typography.titleMedium,
             color = TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+    if (note.pendingCount == 0 && note.checkedCount == 0) {
+        MutedLabel(stringResource(R.string.list_empty_preview))
+        return
     }
     note.pendingItems.forEach { item ->
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -223,6 +239,14 @@ private fun ChecklistPreview(note: NoteSummary) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+    val hiddenPending = note.pendingCount - note.pendingItems.size
+    val footer = listOfNotNull(
+        if (hiddenPending > 0) stringResource(R.string.list_more_pending, hiddenPending) else null,
+        if (note.checkedCount > 0) stringResource(R.string.list_checked_count, note.checkedCount) else null,
+    )
+    if (footer.isNotEmpty()) {
+        MutedLabel(footer.joinToString(separator = "  ·  "))
     }
 }
 
