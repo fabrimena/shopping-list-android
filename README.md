@@ -68,6 +68,7 @@ Requiere Android 8.0 (API 26) o posterior.
 │       │   └── ui/                Tema, componentes, navegación y una carpeta por pantalla
 │       └── test/                  Pruebas unitarias del dominio
 ├── docs/                          Documentación técnica
+├── signing/                       Llave de firma de release, cifrada
 ├── .github/workflows/             CI y publicación de releases
 └── gradle/libs.versions.toml      Versiones de todas las dependencias
 ```

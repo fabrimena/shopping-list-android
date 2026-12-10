@@ -61,22 +61,34 @@ Ejemplo: `fix: el campo de articulos ya no pierde el foco al elegir una sugerenc
 ## Firma del APK
 
 Android solo instala una actualización si está firmada con la misma llave que la versión instalada.
-Por eso la llave de release es única y vive fuera del repositorio (`*.jks` está en `.gitignore`).
+Por eso todas las versiones se firman con una única llave de release.
 
-El workflow de release la lee de estos secretos del repositorio
-(*Settings → Secrets and variables → Actions*):
+La llave está en el repositorio, pero cifrada: `signing/release.jks.enc` es el keystore PKCS12
+cifrado con AES-256 y una clave derivada con PBKDF2 (200 000 iteraciones). Sin la contraseña es
+inservible. La contraseña vive solo en el secreto `SIGNING_PASSWORD` del repositorio
+(*Settings → Secrets and variables → Actions*) y cumple dos funciones:
 
-| Secreto | Contenido |
-|:---|:---|
-| `SIGNING_KEYSTORE_BASE64` | El archivo `.jks` codificado en base64 (`base64 -w0 release.jks`) |
-| `SIGNING_STORE_PASSWORD` | Contraseña del keystore |
-| `SIGNING_KEY_ALIAS` | Alias de la llave |
-| `SIGNING_KEY_PASSWORD` | Contraseña de la llave (en PKCS12 es la misma del keystore) |
+1. Descifra `release.jks.enc` en el runner, en un directorio temporal que se descarta al terminar.
+2. Es la contraseña del keystore y de la llave (alias `shoppinglist`).
 
-Para compilar un release firmado en local se exportan las mismas variables que usa
-`app/build.gradle.kts`: `SIGNING_KEYSTORE_PATH`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` y
-`SIGNING_KEY_PASSWORD`. Sin ellas, `assembleRelease` firma con la llave de debug.
+Al pegar el secreto en GitHub hay que evitar espacios o saltos de línea al final: cambiarían la
+contraseña y el descifrado fallaría.
 
-> Si se pierde la llave no se pueden publicar actualizaciones compatibles: habría que desinstalar la app
-> (y perder las notas) para instalar una versión firmada con una llave nueva. Guarda una copia del `.jks`
-> y su contraseña en un lugar seguro.
+Para compilar un release firmado en local:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+  -in signing/release.jks.enc -out /tmp/release.jks -pass env:SIGNING_PASSWORD
+
+export SIGNING_KEYSTORE_PATH=/tmp/release.jks
+export SIGNING_STORE_PASSWORD="$SIGNING_PASSWORD" SIGNING_KEY_PASSWORD="$SIGNING_PASSWORD"
+export SIGNING_KEY_ALIAS=shoppinglist
+./gradlew assembleRelease
+```
+
+Sin esas variables, `assembleRelease` firma con la llave de debug. Los `.jks` sin cifrar están en
+`.gitignore` para que nunca se suban por accidente.
+
+> Si se pierde la contraseña no se pueden publicar actualizaciones compatibles: habría que desinstalar
+> la app (y perder las notas) para instalar una versión firmada con una llave nueva. Guarda una copia de
+> la contraseña y del keystore en un lugar seguro.
