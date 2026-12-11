@@ -1,13 +1,18 @@
 name: Release
 
-# Se ejecuta al subir un tag de versión (por ejemplo v1.0.0). Compila el APK de release firmado
-# y lo publica en la sección Releases del repositorio junto con su checksum.
+# Se ejecuta al publicar un release en GitHub (desde la web, la app o `gh release create`) con un
+# tag de versión, por ejemplo v1.0.0. Compila el APK firmado y lo adjunta al release junto con su
+# checksum, y reemplaza la descripción por las notas del CHANGELOG.
 on:
-  push:
-    tags: ["v*.*.*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -84,14 +89,12 @@ jobs:
           fi
           cat release-notes.md
 
-      - name: Publicar en Releases
+      - name: Adjuntar el APK al release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK="shopping-list-${GITHUB_REF_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
-          gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
-            --title "$GITHUB_REF_NAME" \
-            --notes-file release-notes.md \
-            --verify-tag
+          gh release upload "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
