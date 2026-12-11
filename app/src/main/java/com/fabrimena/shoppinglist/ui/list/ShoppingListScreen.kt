@@ -1,9 +1,11 @@
 package com.fabrimena.shoppinglist.ui.list
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,8 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -46,10 +48,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,11 +62,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,6 +107,7 @@ fun ShoppingListRoute(noteId: Long, onBack: () -> Boolean) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     val alreadyPendingSuffix = stringResource(R.string.item_already_pending)
+    val mergedSuffix = stringResource(R.string.item_merged)
 
     val exit: () -> Unit = { if (onBack()) viewModel.finish() }
     BackHandler(onBack = exit)
@@ -110,6 +119,11 @@ fun ShoppingListRoute(noteId: Long, onBack: () -> Boolean) {
                 is ShoppingListEvent.AlreadyPending -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
                     launch { snackbarHostState.showSnackbar("${event.text} $alreadyPendingSuffix") }
+                }
+
+                is ShoppingListEvent.Merged -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    launch { snackbarHostState.showSnackbar("${event.text} $mergedSuffix") }
                 }
             }
         }
@@ -126,6 +140,11 @@ fun ShoppingListRoute(noteId: Long, onBack: () -> Boolean) {
         onPickSuggestion = viewModel::pickSuggestion,
         onToggle = viewModel::toggle,
         onDeleteItem = viewModel::deleteItem,
+        editingItemId = viewModel.editingItemId,
+        onStartEdit = viewModel::startEditing,
+        onFinishEdit = viewModel::finishEditing,
+        onStopEdit = viewModel::stopEditing,
+        onCommitEdit = viewModel::commitEdit,
         onBack = exit,
         onUncheckAll = viewModel::uncheckAll,
         onDeleteChecked = viewModel::deleteChecked,
@@ -157,6 +176,11 @@ fun ShoppingListScreen(
     onPickSuggestion: (Suggestion) -> Unit,
     onToggle: (ListItemEntity) -> Unit,
     onDeleteItem: (ListItemEntity) -> Unit,
+    editingItemId: Long?,
+    onStartEdit: (ListItemEntity) -> Unit,
+    onFinishEdit: (ListItemEntity) -> Unit,
+    onStopEdit: () -> Unit,
+    onCommitEdit: (ListItemEntity, String) -> Unit,
     onBack: () -> Unit,
     onUncheckAll: () -> Unit,
     onDeleteChecked: () -> Unit,
@@ -165,6 +189,9 @@ fun ShoppingListScreen(
     val inputFocus = remember { FocusRequester() }
     var checkedExpanded by rememberSaveable { mutableStateOf(true) }
     val keyboardAware = WindowInsets.ime.union(WindowInsets.navigationBars)
+
+    // Mientras se edita un artículo, "atrás" termina la edición en lugar de salir de la lista.
+    BackHandler(enabled = editingItemId != null, onBack = onStopEdit)
 
     Box(
         modifier = Modifier
@@ -207,8 +234,14 @@ fun ShoppingListScreen(
                 state = state,
                 checkedExpanded = checkedExpanded,
                 onToggleExpanded = { checkedExpanded = !checkedExpanded },
-                onToggle = onToggle,
-                onDelete = onDeleteItem,
+                actions = ItemActions(
+                    editingItemId = editingItemId,
+                    onToggle = onToggle,
+                    onDelete = onDeleteItem,
+                    onStartEdit = onStartEdit,
+                    onFinishEdit = onFinishEdit,
+                    onCommitEdit = onCommitEdit,
+                ),
                 modifier = Modifier.weight(1f),
             )
             SuggestionPanel(suggestions = state.suggestions, onPick = onPickSuggestion)
@@ -240,8 +273,7 @@ private fun ItemList(
     state: ShoppingListUiState,
     checkedExpanded: Boolean,
     onToggleExpanded: () -> Unit,
-    onToggle: (ListItemEntity) -> Unit,
-    onDelete: (ListItemEntity) -> Unit,
+    actions: ItemActions,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -263,7 +295,7 @@ private fun ItemList(
         }
 
         items(state.pending, key = { it.id }, contentType = { "item" }) { item ->
-            ItemRow(item = item, onToggle = onToggle, onDelete = onDelete, modifier = Modifier.animateItem())
+            ItemRow(item = item, actions = actions, modifier = Modifier.animateItem())
         }
 
         if (state.checked.isNotEmpty()) {
@@ -277,47 +309,75 @@ private fun ItemList(
             }
             if (checkedExpanded) {
                 items(state.checked, key = { it.id }, contentType = { "item" }) { item ->
-                    ItemRow(item = item, onToggle = onToggle, onDelete = onDelete, modifier = Modifier.animateItem())
+                    ItemRow(item = item, actions = actions, modifier = Modifier.animateItem())
                 }
             }
         }
     }
 }
 
+/** Estado de edición y acciones que comparten todas las filas de la lista. */
+@Immutable
+private class ItemActions(
+    val editingItemId: Long?,
+    val onToggle: (ListItemEntity) -> Unit,
+    val onDelete: (ListItemEntity) -> Unit,
+    val onStartEdit: (ListItemEntity) -> Unit,
+    val onFinishEdit: (ListItemEntity) -> Unit,
+    val onCommitEdit: (ListItemEntity, String) -> Unit,
+)
+
+/** Tocar la fila marca o desmarca el artículo; mantenerla presionada permite editar su texto. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ItemRow(
     item: ListItemEntity,
-    onToggle: (ListItemEntity) -> Unit,
-    onDelete: (ListItemEntity) -> Unit,
+    actions: ItemActions,
     modifier: Modifier = Modifier,
 ) {
+    val isEditing = actions.editingItemId == item.id
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clickable { onToggle(item) }
+            .then(if (isEditing) Modifier.background(SurfaceCard) else Modifier)
+            .combinedClickable(
+                onClick = { if (!isEditing) actions.onToggle(item) },
+                onLongClick = { actions.onStartEdit(item) },
+                onLongClickLabel = stringResource(R.string.item_edit),
+            )
             .padding(start = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
             checked = item.checked,
-            onCheckedChange = { onToggle(item) },
+            onCheckedChange = { actions.onToggle(item) },
             colors = CheckboxDefaults.colors(
                 checkedColor = Accent,
                 uncheckedColor = TextSecondary,
                 checkmarkColor = OnAccent,
             ),
         )
-        Text(
-            text = item.text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (item.checked) TextMuted else TextPrimary,
-            textDecoration = if (item.checked) TextDecoration.LineThrough else null,
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = 12.dp),
-        )
-        IconButton(onClick = { onDelete(item) }) {
+        if (isEditing) {
+            ItemEditField(
+                initialText = item.text,
+                onDone = { actions.onFinishEdit(item) },
+                onSave = { text -> actions.onCommitEdit(item, text) },
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Text(
+                text = item.text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (item.checked) TextMuted else TextPrimary,
+                textDecoration = if (item.checked) TextDecoration.LineThrough else null,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 12.dp),
+            )
+        }
+        IconButton(onClick = { actions.onDelete(item) }) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = stringResource(R.string.item_delete),
@@ -325,6 +385,52 @@ private fun ItemRow(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
+}
+
+/**
+ * Campo para editar un artículo en su propia fila. Se abre con el teclado y el cursor al final.
+ * El texto se guarda una sola vez, cuando el campo desaparece: al confirmar con el teclado, al tocar
+ * fuera, al presionar atrás, al editar otro artículo o al salir de la lista.
+ */
+@Composable
+private fun ItemEditField(
+    initialText: String,
+    onDone: () -> Unit,
+    onSave: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    var value by remember { mutableStateOf(TextFieldValue(initialText, TextRange(initialText.length))) }
+    var hadFocus by remember { mutableStateOf(false) }
+    val currentOnSave by rememberUpdatedState(onSave)
+
+    BasicTextField(
+        value = value,
+        onValueChange = { value = it },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
+        cursorBrush = SolidColor(Accent),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = modifier
+            .padding(vertical = 12.dp)
+            .focusRequester(focusRequester)
+            .onFocusChanged { focus ->
+                if (focus.isFocused) {
+                    hadFocus = true
+                } else if (hadFocus) {
+                    onDone()
+                }
+            },
+    )
+
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    DisposableEffect(Unit) {
+        onDispose { currentOnSave(value.text) }
     }
 }
 

@@ -44,6 +44,23 @@ La ñ se compara como n. Así las sugerencias funcionan aunque se escriba sin ac
 `Piña`), a cambio de que dos artículos que solo difieren en esa letra se consideren el mismo, algo poco
 común en una lista de compras.
 
+## Editar un artículo
+
+Al mantener presionada una fila, su texto se convierte en un campo editable con el teclado abierto.
+Tocar la fila sigue marcando y desmarcando, así que la edición no estorba mientras se compra.
+
+El cambio se guarda una sola vez, cuando el campo se cierra: al confirmar con el teclado, al tocar
+fuera, al presionar atrás, al editar otro artículo o al salir de la lista. Si el texto queda vacío, el
+artículo conserva su nombre anterior.
+
+Al renombrar se aplica la misma regla de no duplicar:
+
+| El nuevo nombre… | Resultado |
+|:---|:---|
+| No existe en la lista | El artículo cambia de nombre y conserva su estado y su lugar |
+| Solo cambia mayúsculas o tildes | Se actualiza el texto |
+| Ya lo tiene otro artículo | Se unen en uno (`ItemMerge`): queda pendiente si alguno de los dos lo estaba, en el lugar del editado si este era el pendiente; si ambos estaban comprados, sigue comprado |
+
 ## Predictor de artículos
 
 Mientras se escribe aparecen hasta cuatro sugerencias encima del campo de texto. Las calcula
@@ -69,5 +86,5 @@ Las sugerencias se recalculan en memoria con cada tecla, fuera del hilo principa
 lista personal (cientos de artículos) es un recorrido lineal muy barato, y evita una consulta a la base
 de datos por tecla.
 
-Las pruebas de estas reglas están en `app/src/test/.../domain/SuggestionEngineTest.kt` y
-`TextNormalizerTest.kt`.
+Las pruebas de estas reglas están en `app/src/test/.../domain/`: `SuggestionEngineTest.kt`,
+`TextNormalizerTest.kt` e `ItemMergeTest.kt`.

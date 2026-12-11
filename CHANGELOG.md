@@ -7,6 +7,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Agregado
+
+- Edición del texto de un artículo al mantener presionada su fila. Se guarda al confirmar, tocar
+  fuera, presionar atrás o salir de la lista.
+- Si un artículo se renombra con el nombre de otro que ya está en la lista, ambos se unen en uno en
+  lugar de quedar duplicados.
+
 ## [1.0.0] - 2026-12-10
 
 ### Agregado
