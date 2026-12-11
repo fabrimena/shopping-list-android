@@ -24,7 +24,7 @@
 
     <!-- Listas de compras -->
     <string name="list_title_hint">Lista de compras</string>
-    <string name="list_empty">La lista está vacía.\nEscribe abajo para agregar artículos.</string>
+    <string name="list_empty">La lista está vacía.\nEscribe abajo para agregar artículos. Para corregir uno, mantenlo presionado.</string>
     <string name="list_empty_preview">Lista vacía</string>
     <string name="list_add_hint">Agregar artículo</string>
     <string name="list_add">Agregar</string>
@@ -33,6 +33,8 @@
     <string name="list_more_pending">+%1$d más</string>
     <string name="item_delete">Quitar artículo</string>
     <string name="item_already_pending">ya está en la lista</string>
+    <string name="item_edit">Editar artículo</string>
+    <string name="item_merged">ya estaba en la lista; se unieron en uno</string>
     <string name="suggestion_checked">desmarcar</string>
     <string name="suggestion_other_list">otra lista</string>
     <string name="menu_uncheck_all">Desmarcar todo</string>
