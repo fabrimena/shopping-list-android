@@ -5,6 +5,7 @@ import com.fabrimena.shoppinglist.data.local.AppDatabase
 import com.fabrimena.shoppinglist.data.local.ListItemEntity
 import com.fabrimena.shoppinglist.data.local.NoteEntity
 import com.fabrimena.shoppinglist.data.local.NoteType
+import com.fabrimena.shoppinglist.domain.ItemMerge
 import com.fabrimena.shoppinglist.domain.TextNormalizer
 import kotlinx.coroutines.flow.Flow
 
@@ -20,6 +21,21 @@ enum class AddItemResult {
     ALREADY_PENDING,
 
     /** El texto estaba vacío. */
+    IGNORED,
+}
+
+/** Resultado de editar el texto de un artículo. */
+enum class RenameItemResult {
+    /** El artículo cambió de nombre. */
+    RENAMED,
+
+    /** Ya existía otro artículo con ese nombre en la lista y se unieron en uno solo. */
+    MERGED,
+
+    /** El texto quedó igual. */
+    UNCHANGED,
+
+    /** El texto quedó vacío o el artículo ya no existe; se conserva como estaba. */
     IGNORED,
 }
 
@@ -111,6 +127,35 @@ class NotesRepository(
         val position = if (checked) item.position else items.maxPosition(item.noteId) + 1
         items.setChecked(item.id, checked, checkedAt = if (checked) now else null, position = position)
         notes.touch(item.noteId, now)
+    }
+
+    /**
+     * Cambia el texto de un artículo. Si la lista ya tiene otro artículo con el mismo nombre
+     * (sin importar tildes ni mayúsculas), ambos se unen con [ItemMerge] para no duplicarlo.
+     */
+    suspend fun renameItem(item: ListItemEntity, rawText: String): RenameItemResult {
+        val text = TextNormalizer.clean(rawText)
+        if (text.isEmpty()) return RenameItemResult.IGNORED
+        val key = TextNormalizer.normalize(text)
+
+        return database.withTransaction {
+            val current = items.getById(item.id) ?: return@withTransaction RenameItemResult.IGNORED
+            if (current.text == text) return@withTransaction RenameItemResult.UNCHANGED
+
+            val existing = if (key == current.normalized) null else items.findByNormalized(current.noteId, key)
+            val result = if (existing == null) {
+                items.updateText(current.id, text, key)
+                RenameItemResult.RENAMED
+            } else {
+                val merged = ItemMerge.merge(edited = current, existing = existing)
+                items.delete(current.id)
+                items.updateText(existing.id, text, key)
+                items.setChecked(existing.id, merged.checked, merged.checkedAt, merged.position)
+                RenameItemResult.MERGED
+            }
+            notes.touch(current.noteId, clock())
+            result
+        }
     }
 
     suspend fun deleteItem(item: ListItemEntity) = database.withTransaction {
