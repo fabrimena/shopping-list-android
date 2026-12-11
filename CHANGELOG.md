@@ -20,7 +20,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Pantalla de inicio con vista previa de cada nota y de los pendientes de cada lista.
 - Tema oscuro minimalista, pantalla completa e ícono adaptable con versión monocromática.
 - Integración continua con lint, pruebas unitarias y APK de debug.
-- Publicación automática del APK firmado en Releases al subir un tag de versión.
+- Compilación automática del APK firmado al publicar un release, que queda adjunto al release.
 
 [Sin publicar]: https://github.com/fabrimena/shopping-list-android/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/fabrimena/shopping-list-android/releases/tag/v1.0.0

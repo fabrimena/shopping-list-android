@@ -45,18 +45,14 @@ Ejemplo: `fix: el campo de articulos ya no pierde el foco al elegir una sugerenc
 
 1. En `develop`, sube `versionCode` (+1) y `versionName` en `app/build.gradle.kts`.
 2. Mueve lo de *Sin publicar* a una sección nueva en `CHANGELOG.md`.
-3. Integra `develop` en `main` y crea el tag con el mismo número:
-
-   ```bash
-   git checkout main
-   git merge --no-ff develop
-   git tag -a v1.1.0 -m "v1.1.0"
-   git push origin main --tags
-   ```
-
-4. `.github/workflows/release.yml` verifica que el tag coincida con `versionName`, corre las pruebas,
-   compila el APK firmado, comprueba que no quedó firmado con la llave de debug y lo publica en Releases
-   con su SHA-256 y las notas del changelog.
+3. Integra `develop` en `main` (`git merge --no-ff develop`) y sube `main`.
+4. Publica el release en GitHub con un tag nuevo igual a la versión, por ejemplo `v1.1.0`, apuntando a
+   `main`. Se puede hacer desde *Releases → Draft a new release* (también desde el celular) o con
+   `gh release create v1.1.0 --target main --title v1.1.0 --notes ""`.
+5. `.github/workflows/release.yml` se ejecuta al publicarse el release. Verifica que el tag coincida
+   con `versionName`, corre las pruebas, compila el APK firmado, comprueba que no quedó firmado con la
+   llave de debug y lo adjunta al release con su SHA-256. La descripción del release se reemplaza por
+   la sección correspondiente del changelog.
 
 ## Firma del APK
 

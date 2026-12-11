@@ -53,7 +53,7 @@ Requiere Android 8.0 (API 26) o posterior.
 | Navegación | Navigation Compose |
 | Arquitectura | MVVM con un repositorio y dependencias manuales |
 | Build | Gradle 8.11 con version catalog, R8 y reducción de recursos en release |
-| CI/CD | GitHub Actions: lint, pruebas y APK de debug en cada push; APK firmado en cada tag |
+| CI/CD | GitHub Actions: lint, pruebas y APK de debug en cada push; APK firmado en cada release |
 
 ## Estructura del repositorio
 
