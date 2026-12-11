@@ -17,6 +17,7 @@ feat/…            ●───●   ●───●   ●───●         
 | `feat/<tema>` | Funcionalidades nuevas. |
 | `fix/<tema>` | Correcciones. |
 | `docs/<tema>` | Solo documentación. |
+| `release/<versión>` | Preparar una versión: subir `versionCode`/`versionName` y cerrar el changelog. |
 
 Las ramas se integran con `--no-ff` para que el historial muestre qué commits pertenecen a cada cambio.
 
@@ -43,8 +44,9 @@ Ejemplo: `fix: el campo de articulos ya no pierde el foco al elegir una sugerenc
 
 ## Publicar una versión
 
-1. En `develop`, sube `versionCode` (+1) y `versionName` en `app/build.gradle.kts`.
-2. Mueve lo de *Sin publicar* a una sección nueva en `CHANGELOG.md`.
+1. Desde `develop`, crea la rama `release/<versión>`. Ahí sube `versionCode` (+1) y `versionName` en
+   `app/build.gradle.kts`, y mueve lo de *Sin publicar* a una sección nueva en `CHANGELOG.md`.
+2. Integra la rama en `develop` y espera la CI en verde.
 3. Integra `develop` en `main` (`git merge --no-ff develop`) y sube `main`.
 4. Publica el release en GitHub con un tag nuevo igual a la versión, por ejemplo `v1.1.0`, apuntando a
    `main`. Se puede hacer desde *Releases → Draft a new release* (también desde el celular) o con
