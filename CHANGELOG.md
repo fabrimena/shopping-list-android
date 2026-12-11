@@ -7,6 +7,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-11
+
+### Agregado
+
+- Edición del texto de un artículo al mantener presionada su fila. Se guarda al confirmar, tocar
+  fuera, presionar atrás o salir de la lista.
+- Si un artículo se renombra con el nombre de otro que ya está en la lista, ambos se unen en uno en
+  lugar de quedar duplicados.
+
 ## [1.0.0] - 2026-12-10
 
 ### Agregado
@@ -22,5 +31,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Integración continua con lint, pruebas unitarias y APK de debug.
 - Compilación automática del APK firmado al publicar un release, que queda adjunto al release.
 
-[Sin publicar]: https://github.com/fabrimena/shopping-list-android/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/fabrimena/shopping-list-android/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/fabrimena/shopping-list-android/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/fabrimena/shopping-list-android/releases/tag/v1.0.0

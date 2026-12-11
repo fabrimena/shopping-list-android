@@ -16,6 +16,9 @@ interface ListItemDao {
     @Query("SELECT * FROM list_items")
     fun observeAll(): Flow<List<ListItemEntity>>
 
+    @Query("SELECT * FROM list_items WHERE id = :id")
+    suspend fun getById(id: Long): ListItemEntity?
+
     @Query("SELECT * FROM list_items WHERE note_id = :noteId AND normalized = :normalized LIMIT 1")
     suspend fun findByNormalized(noteId: Long, normalized: String): ListItemEntity?
 
@@ -30,6 +33,9 @@ interface ListItemDao {
 
     @Query("UPDATE list_items SET checked = :checked, checked_at = :checkedAt, position = :position WHERE id = :id")
     suspend fun setChecked(id: Long, checked: Boolean, checkedAt: Long?, position: Long)
+
+    @Query("UPDATE list_items SET text = :text, normalized = :normalized WHERE id = :id")
+    suspend fun updateText(id: Long, text: String, normalized: String)
 
     @Query("UPDATE list_items SET checked = 0, checked_at = NULL WHERE note_id = :noteId")
     suspend fun uncheckAll(noteId: Long)

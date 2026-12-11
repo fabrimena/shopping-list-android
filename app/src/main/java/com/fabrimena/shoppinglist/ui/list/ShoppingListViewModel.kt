@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.fabrimena.shoppinglist.data.local.ListItemEntity
 import com.fabrimena.shoppinglist.data.repository.AddItemResult
 import com.fabrimena.shoppinglist.data.repository.NotesRepository
+import com.fabrimena.shoppinglist.data.repository.RenameItemResult
 import com.fabrimena.shoppinglist.domain.Suggestion
 import com.fabrimena.shoppinglist.domain.SuggestionEngine
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,9 @@ data class ShoppingListUiState(
 /** Avisos de una sola vez para la interfaz. */
 sealed interface ShoppingListEvent {
     data class AlreadyPending(val text: String) : ShoppingListEvent
+
+    /** Se editó un artículo con el nombre de otro que ya estaba en la lista y se unieron. */
+    data class Merged(val text: String) : ShoppingListEvent
 }
 
 @OptIn(FlowPreview::class)
@@ -57,6 +61,10 @@ class ShoppingListViewModel(
         private set
 
     private val query = MutableStateFlow("")
+
+    /** Artículo que se está editando (mantener presionado), o `null`. */
+    var editingItemId by mutableStateOf<Long?>(null)
+        private set
 
     val state: StateFlow<ShoppingListUiState> =
         combine(repository.observeItems(noteId), repository.observeAllItems(), query) { current, all, typed ->
@@ -119,6 +127,35 @@ class ShoppingListViewModel(
 
     fun toggle(item: ListItemEntity) {
         viewModelScope.launch { repository.setChecked(item, !item.checked) }
+    }
+
+    fun startEditing(item: ListItemEntity) {
+        editingItemId = item.id
+    }
+
+    /** Cierra cualquier edición; el campo de texto guarda su contenido al desaparecer ([commitEdit]). */
+    fun stopEditing() {
+        editingItemId = null
+    }
+
+    /** Cierra la edición de [item], si sigue siendo el que se edita (no afecta a otro que ya se abrió). */
+    fun finishEditing(item: ListItemEntity) {
+        if (editingItemId == item.id) editingItemId = null
+    }
+
+    /**
+     * Guarda el texto editado. La interfaz lo llama cuando el campo de edición sale de pantalla, así
+     * que también cubre el caso de empezar a editar otro artículo o salir de la lista. Usa el ámbito
+     * de la aplicación para no perder el cambio si la pantalla se está cerrando.
+     */
+    fun commitEdit(item: ListItemEntity, text: String) {
+        if (editingItemId == item.id) editingItemId = null
+        if (isDeleted) return
+        applicationScope.launch {
+            if (repository.renameItem(item, text) == RenameItemResult.MERGED) {
+                eventChannel.send(ShoppingListEvent.Merged(text.trim()))
+            }
+        }
     }
 
     fun deleteItem(item: ListItemEntity) {

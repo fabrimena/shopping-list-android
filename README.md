@@ -28,6 +28,8 @@ reutilizar lo que ya se había comprado. Los requisitos fueron:
   - Sugerencias al escribir: primero los artículos comprados de la lista (se desmarcan al elegirlos) y
     luego los de otras listas. No distingue mayúsculas, tildes ni espacios de más.
   - Si se escribe a mano un artículo que ya está comprado, también se desmarca en lugar de duplicarse.
+  - Editar el texto de un artículo manteniéndolo presionado. Si el nuevo nombre ya existe en la lista,
+    los dos se unen en uno.
   - Desmarcar todo, borrar comprados y quitar artículos individuales.
 - **Interfaz** oscura, de pantalla completa (edge-to-edge) y con transiciones cortas.
 - **Respaldo**: la base de datos entra en el respaldo automático de Android.
